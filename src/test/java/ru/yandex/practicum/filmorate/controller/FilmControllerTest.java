@@ -36,7 +36,7 @@ class FilmControllerTest {
         mockMvc.perform(post("/films")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json))
-                .andExpect(status().isBadRequest()); // Было: is5xxServerError()
+                .andExpect(status().isBadRequest());
     }
 
     @Test
@@ -53,7 +53,7 @@ class FilmControllerTest {
         mockMvc.perform(post("/films")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json))
-                .andExpect(status().isBadRequest()); // Было: is5xxServerError()
+                .andExpect(status().isBadRequest());
     }
 
     @Test
@@ -70,7 +70,7 @@ class FilmControllerTest {
         mockMvc.perform(post("/films")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json))
-                .andExpect(status().isBadRequest()); // Было: is5xxServerError()
+                .andExpect(status().isBadRequest());
     }
 
     @Test
@@ -87,7 +87,7 @@ class FilmControllerTest {
         mockMvc.perform(post("/films")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json))
-                .andExpect(status().isBadRequest()); // Было: is5xxServerError()
+                .andExpect(status().isBadRequest());
     }
 
     @Test
