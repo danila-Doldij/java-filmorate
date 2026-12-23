@@ -1,26 +1,36 @@
 package ru.yandex.practicum.filmorate.controller;
 
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
-import ru.yandex.practicum.filmorate.model.Film;
+import org.springframework.web.server.ResponseStatusException;
 import ru.yandex.practicum.filmorate.exception.ValidationException;
+import ru.yandex.practicum.filmorate.model.Film;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.atomic.AtomicInteger;
 
 @RestController
 @RequestMapping("/films")
 @Slf4j
 public class FilmController {
-    private final List<Film> films = new ArrayList<>();
+
+    private final Map<Integer, Film> films = new HashMap<>();
+    private final AtomicInteger nextId = new AtomicInteger(1);
 
     @PostMapping
     public Film addFilm(@RequestBody Film film) {
         log.info("Добавление фильма: {}", film.getName());
         try {
             validateFilm(film);
-            films.add(film);
+            if (film.getId() == 0) {
+                film.setId(nextId.getAndIncrement());
+            }
+            films.put(film.getId(), film);
             log.info("Фильм успешно добавлен: {}", film.getId());
             return film;
         } catch (ValidationException e) {
@@ -34,8 +44,13 @@ public class FilmController {
         log.info("Обновление фильма: {}", film.getId());
         try {
             validateFilm(film);
-            films.removeIf(f -> f.getId() == film.getId());
-            films.add(film);
+            if (film.getId() == 0) {
+                film.setId(nextId.getAndIncrement());
+            }
+            if (!films.containsKey(film.getId())) {
+                throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Фильм не найден: " + film.getId());
+            }
+            films.put(film.getId(), film);
             log.info("Фильм успешно обновлён: {}", film.getId());
             return film;
         } catch (ValidationException e) {
@@ -47,7 +62,7 @@ public class FilmController {
     @GetMapping
     public List<Film> getAllFilms() {
         log.debug("Запрос списка всех фильмов");
-        return films;
+        return new ArrayList<>(films.values());
     }
 
     private void validateFilm(Film film) {
