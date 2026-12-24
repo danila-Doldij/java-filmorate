@@ -8,7 +8,6 @@ import ru.yandex.practicum.filmorate.exception.ValidationException;
 import ru.yandex.practicum.filmorate.model.Film;
 
 import java.time.LocalDate;
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -24,37 +23,44 @@ public class FilmController {
 
     @PostMapping
     public Film addFilm(@RequestBody Film film) {
-        log.info("Добавление фильма: {}", film.getName());
+        log.info("Попытка добавления фильма: {}", film.getName());
         try {
             validateFilm(film);
-            if (film.getId() == 0) {
-                film.setId(nextId.getAndIncrement());
-            }
+
+            film.setId(nextId.getAndIncrement());
+
             films.put(film.getId(), film);
-            log.info("Фильм успешно добавлен: {}", film.getId());
+            log.info("Фильм успешно добавлен с ID: {}", film.getId());
             return film;
         } catch (ValidationException e) {
-            log.error("Ошибка при добавлении фильма '{}': {}", film.getName(), e.getMessage());
+            log.error("Ошибка валидации при добавлении фильма '{}': {}", film.getName(), e.getMessage());
             throw e;
         }
     }
 
     @PutMapping
     public Film updateFilm(@RequestBody Film film) {
-        log.info("Обновление фильма: {}", film.getId());
+        log.info("Попытка обновления фильма с ID: {}", film.getId());
         try {
             validateFilm(film);
+
             if (film.getId() == 0) {
-                film.setId(nextId.getAndIncrement());
+                String errorMsg = "При обновлении фильма обязательно должен быть указан существующий ID";
+                log.warn(errorMsg);
+                throw new ValidationException(errorMsg);
             }
+
             if (!films.containsKey(film.getId())) {
-                throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Фильм не найден: " + film.getId());
+                String errorMsg = "Фильм не найден: " + film.getId();
+                log.error(errorMsg);
+                throw new ResponseStatusException(HttpStatus.NOT_FOUND, errorMsg);
             }
+
             films.put(film.getId(), film);
             log.info("Фильм успешно обновлён: {}", film.getId());
             return film;
         } catch (ValidationException e) {
-            log.error("Ошибка при обновлении фильма '{}': {}", film.getId(), e.getMessage());
+            log.error("Ошибка валидации при обновлении фильма (ID: {}): {}", film.getId(), e.getMessage());
             throw e;
         }
     }
@@ -62,7 +68,7 @@ public class FilmController {
     @GetMapping
     public List<Film> getAllFilms() {
         log.debug("Запрос списка всех фильмов");
-        return new ArrayList<>(films.values());
+        return List.copyOf(films.values());
     }
 
     private void validateFilm(Film film) {
